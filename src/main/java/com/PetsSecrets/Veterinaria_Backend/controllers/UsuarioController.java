@@ -86,6 +86,22 @@ public class UsuarioController {
         }
     }
 
+    @PatchMapping("/{id}/foto")
+    public ResponseEntity<?> actualizarFotoPerfil(@PathVariable Integer id,
+                                                  @RequestBody java.util.Map<String, String> body) {
+        try {
+            String fotoUrl = body != null ? body.get("fotoUrl") : null;
+            Usuario usuarioActualizado = usuarioService.actualizarFotoPerfil(id, fotoUrl);
+            return ResponseEntity.ok(new UserResponse(usuarioActualizado));
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest()
+                    .body(new MessageResponse(e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new MessageResponse("Error interno del servidor"));
+        }
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<?> eliminarUsuario(@PathVariable Integer id) {
         try {

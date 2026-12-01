@@ -52,11 +52,50 @@ public class UsuarioService {
         Optional<Usuario> usuario = usuarioRepository.findByEmail(loginRequest.getEmail());
         
         if (usuario.isPresent() && 
+            usuario.get().getPasswordHash() != null &&
             passwordEncoder.matches(loginRequest.getPassword(), usuario.get().getPasswordHash())) {
             return usuario;
         }
         
         return Optional.empty();
+    }
+
+    public Usuario autenticarORegistrarConGoogle(String email, String nombreCompleto, String googleId, String fotoUrl) {
+        Optional<Usuario> usuarioExistente = usuarioRepository.findByEmail(email);
+
+        if (usuarioExistente.isPresent()) {
+            Usuario usuario = usuarioExistente.get();
+            boolean actualizado = false;
+
+            if (usuario.getGoogleId() == null && googleId != null) {
+                usuario.setGoogleId(googleId);
+                actualizado = true;
+            }
+            if (usuario.getFotoUrl() == null && fotoUrl != null) {
+                usuario.setFotoUrl(fotoUrl);
+                actualizado = true;
+            }
+
+            return actualizado ? usuarioRepository.save(usuario) : usuario;
+        }
+
+        String nombreFinal = (nombreCompleto != null && !nombreCompleto.isBlank())
+                ? nombreCompleto
+                : email.split("@")[0];
+
+        Usuario nuevoUsuario = Usuario.builder()
+                .nombreCompleto(nombreFinal)
+                .email(email)
+                .telefono(null)
+                .passwordHash(null)
+                .rol(Usuario.Rol.usuario)
+                .authProvider(Usuario.AuthProvider.google)
+                .googleId(googleId)
+                .fotoUrl(fotoUrl)
+                .fechaRegistro(LocalDateTime.now())
+                .build();
+
+        return usuarioRepository.save(nuevoUsuario);
     }
     
     public Optional<Usuario> buscarPorEmail(String email) {
@@ -110,7 +149,19 @@ public class UsuarioService {
         if (request.getPassword() != null && !request.getPassword().trim().isEmpty()) {
             usuario.setPasswordHash(passwordEncoder.encode(request.getPassword()));
         }
+
+        // Actualizar foto de perfil si se proporciona
+        if (request.getFotoUrl() != null) {
+            usuario.setFotoUrl(request.getFotoUrl().trim().isEmpty() ? null : request.getFotoUrl().trim());
+        }
         
+        return usuarioRepository.save(usuario);
+    }
+
+    public Usuario actualizarFotoPerfil(Integer id, String fotoUrl) {
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado con ID: " + id));
+        usuario.setFotoUrl(fotoUrl != null && !fotoUrl.trim().isEmpty() ? fotoUrl.trim() : null);
         return usuarioRepository.save(usuario);
     }
     
