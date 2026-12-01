@@ -12,6 +12,7 @@ public class UserResponse {
     private String telefono;
     private String rol;
     private LocalDateTime fechaRegistro;
+    private String fotoUrl;
     
     public UserResponse() {
     }
@@ -33,6 +34,7 @@ public class UserResponse {
             this.telefono = usuario.getTelefono();
             this.rol = usuario.getRol() != null ? usuario.getRol().name() : null;
             this.fechaRegistro = usuario.getFechaRegistro();
+            this.fotoUrl = usuario.getFotoUrl();
         }
     }
 }

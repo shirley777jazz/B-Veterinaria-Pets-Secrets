@@ -22,16 +22,27 @@ public class Usuario {
     @Column(name = "email", nullable = false, unique = true)
     private String email;
 
-    @Column(name = "telefono", nullable = false)
+    @Column(name = "telefono")
     private String telefono;
 
-    @Column(name = "password_hash", nullable = false)
+    @Column(name = "password_hash")
     private String passwordHash;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "rol")
     @Builder.Default
     private Rol rol = Rol.usuario;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "auth_provider", nullable = false)
+    @Builder.Default
+    private AuthProvider authProvider = AuthProvider.local;
+
+    @Column(name = "google_id")
+    private String googleId;
+
+    @Column(name = "foto_url", length = 500)
+    private String fotoUrl;
 
     @Column(name = "fecha_registro")
     @Builder.Default
@@ -49,7 +60,8 @@ public class Usuario {
     }
 
     public Usuario(Integer id, String nombreCompleto, String email, String telefono,
-                   String passwordHash, Rol rol, LocalDateTime fechaRegistro,
+                   String passwordHash, Rol rol, AuthProvider authProvider,
+                   String googleId, String fotoUrl, LocalDateTime fechaRegistro,
                    List<Mascota> mascotas, List<Adopcion> adopciones) {
         this.id = id;
         this.nombreCompleto = nombreCompleto;
@@ -57,6 +69,9 @@ public class Usuario {
         this.telefono = telefono;
         this.passwordHash = passwordHash;
         this.rol = rol != null ? rol : Rol.usuario;
+        this.authProvider = authProvider != null ? authProvider : AuthProvider.local;
+        this.googleId = googleId;
+        this.fotoUrl = fotoUrl;
         this.fechaRegistro = fechaRegistro != null ? fechaRegistro : LocalDateTime.now();
         this.mascotas = mascotas;
         this.adopciones = adopciones;
@@ -65,6 +80,11 @@ public class Usuario {
     public enum Rol {
         usuario,
         admin
+    }
+
+    public enum AuthProvider {
+        local,
+        google
     }
 
     // Método auxiliar para obtener nombre (para compatibilidad)

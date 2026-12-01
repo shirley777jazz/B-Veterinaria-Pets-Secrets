@@ -27,4 +27,7 @@ public class UpdateUserRequest {
     // Contraseña opcional para actualización
     @Size(min = 6, max = 20, message = "La contraseña debe tener entre 6 y 20 caracteres")
     private String password;
+
+    // Foto de perfil opcional
+    private String fotoUrl;
 }

@@ -13,6 +13,7 @@ public class JwtResponse {
     private String nombreCompleto;
     private String telefono;
     private String rol;
+    private String fotoUrl;
 
     public JwtResponse() {
     }
@@ -36,6 +37,7 @@ public class JwtResponse {
             this.nombreCompleto = usuario.getNombreCompleto();
             this.telefono = usuario.getTelefono();
             this.rol = usuario.getRol() != null ? usuario.getRol().name() : null;
+            this.fotoUrl = usuario.getFotoUrl();
         }
     }
 }
