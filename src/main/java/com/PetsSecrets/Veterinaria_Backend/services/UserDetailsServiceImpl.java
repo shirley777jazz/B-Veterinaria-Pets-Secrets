@@ -28,19 +28,21 @@ public class UserDetailsServiceImpl implements UserDetailsService {
                 .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado con email: " + email));
 
         List<SimpleGrantedAuthority> authorities = new ArrayList<>();
-        if (usuario.getRol() != null) {
-            String rolName = usuario.getRol().name().toUpperCase();
-            authorities.add(new SimpleGrantedAuthority("ROLE_" + rolName));
-            if ("USUARIO".equals(rolName)) {
-                authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
-            } else if ("ADMIN".equals(rolName)) {
-                authorities.add(new SimpleGrantedAuthority("ROLE_ADMINISTRADOR"));
-            }
+        Usuario.Rol rol = usuario.getRol() != null ? usuario.getRol() : Usuario.Rol.usuario;
+        String rolName = rol.name().toUpperCase();
+        authorities.add(new SimpleGrantedAuthority("ROLE_" + rolName));
+        if ("USUARIO".equals(rolName)) {
+            authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
+        } else if ("ADMIN".equals(rolName)) {
+            authorities.add(new SimpleGrantedAuthority("ROLE_ADMINISTRADOR"));
         }
+
+        // Google OAuth users have passwordHash == null, but Spring Security's User requires a non-null password.
+        String password = usuario.getPasswordHash() != null ? usuario.getPasswordHash() : "";
 
         return User.builder()
                 .username(usuario.getEmail())
-                .password(usuario.getPasswordHash())
+                .password(password)
                 .authorities(authorities)
                 .build();
     }
