@@ -71,9 +71,14 @@ public class UsuarioService {
                 usuario.setGoogleId(googleId);
                 actualizado = true;
             }
-            if (usuario.getFotoUrl() == null && fotoUrl != null) {
-                usuario.setFotoUrl(fotoUrl);
-                actualizado = true;
+            if (fotoUrl != null && !fotoUrl.isBlank()) {
+                String fotoActual = usuario.getFotoUrl();
+                if (fotoActual == null || fotoActual.isBlank() || fotoActual.contains("googleusercontent.com")) {
+                    if (!fotoUrl.equals(fotoActual)) {
+                        usuario.setFotoUrl(fotoUrl);
+                        actualizado = true;
+                    }
+                }
             }
 
             return actualizado ? usuarioRepository.save(usuario) : usuario;
