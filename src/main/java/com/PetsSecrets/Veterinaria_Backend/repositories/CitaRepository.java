@@ -85,4 +85,23 @@ public interface CitaRepository extends JpaRepository<Cita, Integer> {
                                    @Param("hora") LocalTime hora, 
                                    @Param("sedeId") Integer sedeId,
                                    @Param("citaId") Integer citaId);
+
+    // Consultas para Dashboard Analítico
+    @Query("SELECT c FROM Cita c JOIN FETCH c.servicio WHERE c.fecha >= :desde AND c.estado != com.PetsSecrets.Veterinaria_Backend.models.Cita.EstadoCita.cancelada")
+    List<Cita> findCitasNoCanceladasDesde(@Param("desde") LocalDate desde);
+
+    @Query("SELECT c.sede.nombre, c.estado, COUNT(c) FROM Cita c GROUP BY c.sede.id, c.sede.nombre, c.estado")
+    List<Object[]> countCitasPorSedeYEstado();
+
+    @Query("SELECT c.servicio.nombre, COUNT(c) as total FROM Cita c WHERE c.estado != com.PetsSecrets.Veterinaria_Backend.models.Cita.EstadoCita.cancelada GROUP BY c.servicio.id, c.servicio.nombre ORDER BY total DESC")
+    List<Object[]> findTopServiciosDemandados();
+
+    @Query("SELECT c.servicio.veterinario.nombreCompleto, c.estado, COUNT(c) FROM Cita c GROUP BY c.servicio.veterinario.id, c.servicio.veterinario.nombreCompleto, c.estado")
+    List<Object[]> countCitasPorVeterinarioYEstado();
+
+    @Query("SELECT c.estado, COUNT(c) FROM Cita c GROUP BY c.estado")
+    List<Object[]> countCitasPorEstado();
+
+    @Query("SELECT c.mascota.especie, COUNT(c) FROM Cita c WHERE c.estado != com.PetsSecrets.Veterinaria_Backend.models.Cita.EstadoCita.cancelada GROUP BY c.mascota.especie")
+    List<Object[]> countPacientesAtendidosPorEspecie();
 }

@@ -33,4 +33,13 @@ public interface ProductoRepository extends JpaRepository<Producto, Integer> {
     
     // Métodos para estadísticas
     Long countByStockGreaterThan(Integer stock);
+
+    @Query("SELECT COALESCE(SUM(p.precio * p.stock), 0.0) FROM Producto p WHERE p.estado = com.PetsSecrets.Veterinaria_Backend.models.Producto.EstadoProducto.activo")
+    Double sumValorInventarioActivo();
+
+    @Query("SELECT COUNT(p) FROM Producto p WHERE p.estado = com.PetsSecrets.Veterinaria_Backend.models.Producto.EstadoProducto.activo AND p.stock > 0 AND p.stock <= 5")
+    Long countStockCritico();
+
+    @Query("SELECT COUNT(p) FROM Producto p WHERE p.estado = com.PetsSecrets.Veterinaria_Backend.models.Producto.EstadoProducto.activo AND p.stock = 0")
+    Long countStockAgotado();
 }

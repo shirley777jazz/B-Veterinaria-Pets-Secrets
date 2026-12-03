@@ -62,6 +62,11 @@ public interface MascotaRepository extends JpaRepository<Mascota, Integer> {
     // Buscar mascotas aptas para niños
     @Query("SELECT m FROM Mascota m WHERE m.activo = true AND m.buenoConNinos = true AND m.estadoAdopcion = com.PetsSecrets.Veterinaria_Backend.models.Mascota.EstadoAdopcion.disponible")
     List<Mascota> findMascotasBuenasConNinos();
-    
 
+    // Consultas para Dashboard Analítico de Adopciones
+    @Query("SELECT COUNT(m) FROM Mascota m WHERE m.activo = true AND (m.tipo = com.PetsSecrets.Veterinaria_Backend.models.Mascota.Tipo.adopcion OR m.estadoAdopcion = com.PetsSecrets.Veterinaria_Backend.models.Mascota.EstadoAdopcion.adoptado)")
+    Long countTotalMascotasAdopcionHistorico();
+
+    @Query("SELECT m FROM Mascota m WHERE m.activo = true AND m.fechaAdopcion IS NOT NULL AND m.fechaIngreso IS NOT NULL")
+    List<Mascota> findMascotasAdoptadasConFechas();
 }

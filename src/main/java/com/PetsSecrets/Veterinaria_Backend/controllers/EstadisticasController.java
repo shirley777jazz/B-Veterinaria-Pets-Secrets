@@ -1,5 +1,6 @@
 package com.PetsSecrets.Veterinaria_Backend.controllers;
 
+import com.PetsSecrets.Veterinaria_Backend.dtos.DashboardAnaliticoResponse;
 import com.PetsSecrets.Veterinaria_Backend.dtos.EstadisticasResponse;
 import com.PetsSecrets.Veterinaria_Backend.dtos.MessageResponse;
 import com.PetsSecrets.Veterinaria_Backend.services.EstadisticasService;
@@ -44,6 +45,20 @@ public class EstadisticasController {
         } catch (Exception e) {
             return ResponseEntity.internalServerError()
                     .body(new MessageResponse("Error al generar reporte: " + e.getMessage()));
+        }
+    }
+
+    @GetMapping("/analitico")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> obtenerDashboardAnalitico(
+            @RequestParam(defaultValue = "mensual") String periodo
+    ) {
+        try {
+            DashboardAnaliticoResponse response = estadisticasService.obtenerDashboardAnalitico(periodo);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError()
+                    .body(new MessageResponse("Error al obtener dashboard analítico: " + e.getMessage()));
         }
     }
 }
