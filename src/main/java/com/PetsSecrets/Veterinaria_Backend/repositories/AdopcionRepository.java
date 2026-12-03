@@ -67,4 +67,10 @@ public interface AdopcionRepository extends JpaRepository<Adopcion, Integer> {
     
     @Query("SELECT COUNT(a) FROM Adopcion a WHERE DATE(a.fechaAprobacion) BETWEEN :fechaInicio AND :fechaFin")
     Long countByFechaAdopcionBetween(@Param("fechaInicio") LocalDate fechaInicio, @Param("fechaFin") LocalDate fechaFin);
+
+    @Query("SELECT a.tipoVivienda, COUNT(a) FROM Adopcion a GROUP BY a.tipoVivienda")
+    List<Object[]> countByTipoVivienda();
+
+    @Query("SELECT a.experienciaMascotas, COUNT(a) FROM Adopcion a GROUP BY a.experienciaMascotas")
+    List<Object[]> countByExperienciaMascotas();
 }

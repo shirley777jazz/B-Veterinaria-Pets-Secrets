@@ -52,4 +52,17 @@ public interface PedidoRepository extends JpaRepository<Pedido, Integer> {
     
     @Query("SELECT COALESCE(SUM(p.total), 0.0) FROM Pedido p WHERE p.estado = com.PetsSecrets.Veterinaria_Backend.models.Pedido.EstadoPedido.entregado AND p.fechaPedido BETWEEN :fechaInicio AND :fechaFin")
     Double sumIngresosPeriodo(@Param("fechaInicio") LocalDateTime fechaInicio, @Param("fechaFin") LocalDateTime fechaFin);
+
+    // Consultas para Dashboard Analítico
+    @Query("SELECT p FROM Pedido p WHERE p.estado != com.PetsSecrets.Veterinaria_Backend.models.Pedido.EstadoPedido.cancelado AND p.fechaPedido >= :desde")
+    List<Pedido> findPedidosActivosDesde(@Param("desde") LocalDateTime desde);
+
+    @Query("SELECT pd.producto.nombre, SUM(pd.cantidad) as totalCant FROM PedidoDetalle pd JOIN pd.pedido p WHERE p.estado != com.PetsSecrets.Veterinaria_Backend.models.Pedido.EstadoPedido.cancelado GROUP BY pd.producto.id, pd.producto.nombre ORDER BY totalCant DESC")
+    List<Object[]> findTopProductosVendidos();
+
+    @Query("SELECT pd.producto.categoria.nombre, SUM(pd.subtotal) FROM PedidoDetalle pd JOIN pd.pedido p WHERE p.estado != com.PetsSecrets.Veterinaria_Backend.models.Pedido.EstadoPedido.cancelado GROUP BY pd.producto.categoria.id, pd.producto.categoria.nombre")
+    List<Object[]> findVentasPorCategoria();
+
+    @Query("SELECT p.metodoPago, COUNT(p) FROM Pedido p WHERE p.estado != com.PetsSecrets.Veterinaria_Backend.models.Pedido.EstadoPedido.cancelado GROUP BY p.metodoPago")
+    List<Object[]> countPedidosPorMetodoPago();
 }
